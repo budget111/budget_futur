@@ -1,0 +1,70 @@
+
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бюджет Будущего 2035</title>
+<style>
+body{margin:0;font-family:Arial;background:#0b1020;color:#fff}
+header{padding:20px;text-align:center;background:#14213d}
+main{display:grid;grid-template-columns:420px 1fr;gap:18px;padding:18px}
+.panel,.view{background:#18233f;border-radius:16px;padding:16px}
+.row{display:grid;grid-template-columns:140px 1fr 40px;gap:8px;margin:8px 0}
+input{width:100%}
+button{padding:12px;border:none;border-radius:10px;background:#35a7ff;color:#fff;cursor:pointer}
+#city{height:380px;background:linear-gradient(#7dd3fc,#dbeafe);border-radius:12px;position:relative;overflow:hidden}
+.b{position:absolute;font-size:40px;transition:1s}
+#log{background:#0f172a;padding:10px;border-radius:10px;margin-top:10px;min-height:120px}
+canvas{background:#fff;border-radius:10px;margin-top:10px}
+</style></head><body>
+<header><h1>🏙️ БЮДЖЕТ БУДУЩЕГО 2035</h1><p>Интерактивная платформа гражданского бюджетирования</p></header>
+<main>
+<div class="panel">
+<div id="sl"></div>
+<h3 id="sum"></h3>
+<button onclick="simulate()">🚀 Запустить город 2035</button>
+<canvas id="pie" width="350" height="350"></canvas>
+</div>
+<div class="view">
+<div id="city">
+<div id="school" class="b" style="left:20px;bottom:20px">🏫</div>
+<div id="hospital" class="b" style="left:90px;bottom:20px">🏥</div>
+<div id="road" class="b" style="left:160px;bottom:20px">🛣️</div>
+<div id="park" class="b" style="left:230px;bottom:20px">🌳</div>
+<div id="ai" class="b" style="left:300px;bottom:20px">🤖</div>
+</div>
+<h2 id="life">Индекс качества жизни: --</h2>
+<div id="log">Нажмите «Запустить город 2035».</div>
+</div>
+</main>
+<script>
+const cats=[["Образование",15],["Медицина",15],["Транспорт",15],["Экология",10],["ИИ",20],["ЖКХ",10],["Соцподдержка",15]];
+const sl=document.getElementById("sl");
+cats.forEach((c,i)=>sl.innerHTML+=`<div class=row><span>${c[0]}</span><input type=range id=s${i} min=0 max=100 value=${c[1]} oninput=u()><span id=v${i}>${c[1]}</span></div>`);
+function vals(){return cats.map((c,i)=>+document.getElementById("s"+i).value)}
+function u(){
+let a=vals(),sm=a.reduce((x,y)=>x+y,0);
+sum.textContent="Распределено: "+sm+"/100 млрд";
+a.forEach((v,i)=>vspan(i).textContent=v);
+draw(a);
+}
+function vspan(i){return document.getElementById("v"+i)}
+function draw(a){
+let c=pie.getContext("2d");c.clearRect(0,0,350,350);let t=a.reduce((x,y)=>x+y,0)||1,s=0;
+a.forEach((v,i)=>{let ang=v/t*2*Math.PI;c.beginPath();c.moveTo(175,175);c.arc(175,175,140,s,s+ang);c.fillStyle=`hsl(${i*45},70%,60%)`;c.fill();s+=ang;});
+}
+function simulate(){
+let a=vals(),sm=a.reduce((x,y)=>x+y,0);if(sm!=100){log.innerHTML="❌ Нужно распределить ровно 100 млрд.";return;}
+let score=45,text=[];
+function vis(id,on){document.getElementById(id).style.opacity=on?1:.2;}
+vis("school",a[0]>=20);vis("hospital",a[1]>=20);vis("road",a[2]>=20);vis("park",a[3]>=15);vis("ai",a[4]>=20);
+if(a[0]>=20){score+=10;text.push("🏫 Построены STEM-школы.");}
+if(a[1]>=20){score+=10;text.push("🏥 Запущена цифровая медицина.");}
+if(a[2]>=20){score+=10;text.push("🛣️ Беспилотный транспорт сократил пробки.");}
+if(a[3]>=15){score+=10;text.push("🌳 Город стал экологичнее.");}
+if(a[4]>=20){score+=12;text.push("🤖 ИИ автоматизировал госуслуги.");}
+if(a[5]>=10){score+=5;text.push("🏠 ЖКХ модернизировано.");}
+if(a[6]>=10){score+=5;text.push("👨‍👩‍👧 Социальные сервисы расширены.");}
+life.textContent="Индекс качества жизни: "+score+"%";
+log.innerHTML="<h3>🤖 Анализ ИИ</h3>"+text.join("<br>")+"<hr>Прогноз: к 2035 году город станет технологичнее, устойчивее и комфортнее для жизни.";
+}
+u();
+</script></body></html>
